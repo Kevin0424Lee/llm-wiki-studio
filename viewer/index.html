@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Wiki Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1f2725;
+      --muted: #66736f;
+      --line: #d8dfdc;
+      --paper: #fbfbf8;
+      --panel: #ffffff;
+      --teal: #137f73;
+      --coral: #c95f43;
+      --gold: #b88712;
+      --mint: #e4f3ee;
+      --warm: #fff3dc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #f4f6f2;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--teal);
+      border: 1px solid #a9d4cc;
+      background: var(--mint);
+      border-radius: 999px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: inherit;
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: auto;
+    }
+
+    .page-button {
+      text-align: left;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 12px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 74px;
+    }
+
+    .page-button:hover,
+    .page-button.active {
+      border-color: #b9ccc6;
+      background: var(--panel);
+    }
+
+    .page-button strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .page-button span {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .workspace {
+      display: grid;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .page-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: var(--warm);
+      color: #64490a;
+      font-size: 0.78rem;
+    }
+
+    .content {
+      overflow-wrap: anywhere;
+    }
+
+    .content h1 {
+      font-size: 1.7rem;
+      margin-bottom: 14px;
+    }
+
+    .content h2 {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--teal);
+    }
+
+    .content li {
+      margin: 8px 0;
+      line-height: 1.55;
+    }
+
+    code {
+      background: #eef2ef;
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 0.9em;
+    }
+
+    .graph-wrap {
+      position: sticky;
+      top: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .metric {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 320px;
+    }
+
+    .empty {
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .graph-wrap {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <h1>LLM Wiki Studio</h1>
+        <span class="status" id="status">Loading</span>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Search pages, tags, summaries">
+      <div class="page-list" id="pageList"></div>
+    </aside>
+
+    <main>
+      <section class="workspace">
+        <article class="panel">
+          <div class="content" id="content">
+            <div class="empty">Select a page from the list.</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="graph-wrap">
+        <div class="panel">
+          <div class="graph-header">
+            <h2>Knowledge Graph</h2>
+            <span class="metric" id="metric">0 nodes</span>
+          </div>
+          <svg id="graph" viewBox="0 0 760 440" role="img" aria-label="Knowledge graph"></svg>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      pages: [],
+      graph: { nodes: [], edges: [] },
+      activeSlug: null
+    };
+
+    const pageList = document.querySelector('#pageList');
+    const content = document.querySelector('#content');
+    const search = document.querySelector('#search');
+    const status = document.querySelector('#status');
+    const metric = document.querySelector('#metric');
+    const graphSvg = document.querySelector('#graph');
+
+    const escapeHtml = (value) => value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+
+    async function fetchJson(path) {
+      const response = await fetch(new URL(path, location.href));
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      return response.json();
+    }
+
+    async function fetchText(path) {
+      const response = await fetch(new URL(path, location.href));
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      return response.text();
+    }
+
+    function renderMarkdown(markdown) {
+      const body = markdown.replace(/^---[\s\S]*?---\s*/m, '');
+      const lines = body.split('\n');
+      const html = [];
+      let inList = false;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          continue;
+        }
+        if (trimmed.startsWith('## ')) {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          html.push(`<h2>${escapeHtml(trimmed.slice(3))}</h2>`);
+        } else if (trimmed.startsWith('# ')) {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          html.push(`<h1>${escapeHtml(trimmed.slice(2))}</h1>`);
+        } else if (trimmed.startsWith('- ')) {
+          if (!inList) {
+            html.push('<ul>');
+            inList = true;
+          }
+          html.push(`<li>${inlineMarkup(trimmed.slice(2))}</li>`);
+        } else {
+          if (inList) {
+            html.push('</ul>');
+            inList = false;
+          }
+          html.push(`<p>${inlineMarkup(trimmed)}</p>`);
+        }
+      }
+      if (inList) html.push('</ul>');
+      return html.join('\n');
+    }
+
+    function inlineMarkup(value) {
+      return escapeHtml(value).replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function filterPages() {
+      const query = search.value.trim().toLowerCase();
+      if (!query) return state.pages;
+      return state.pages.filter((page) => [
+        page.title,
+        page.summary,
+        page.source,
+        ...(page.tags || [])
+      ].join(' ').toLowerCase().includes(query));
+    }
+
+    function renderPageList() {
+      const pages = filterPages();
+      if (!pages.length) {
+        pageList.innerHTML = '<div class="empty">No pages matched the search.</div>';
+        return;
+      }
+      pageList.innerHTML = pages.map((page) => `
+        <button class="page-button ${page.slug === state.activeSlug ? 'active' : ''}" data-slug="${page.slug}">
+          <strong>${escapeHtml(page.title)}</strong>
+          <span>${escapeHtml(page.summary || page.source)}</span>
+        </button>
+      `).join('');
+    }
+
+    async function selectPage(slug) {
+      const page = state.pages.find((item) => item.slug === slug) || state.pages[0];
+      if (!page) return;
+      state.activeSlug = page.slug;
+      renderPageList();
+      const markdown = await fetchText(`../wiki/${page.path}`);
+      content.innerHTML = `
+        <div class="page-meta">
+          ${(page.tags || []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
+        </div>
+        ${renderMarkdown(markdown)}
+      `;
+      renderGraph();
+    }
+
+    function renderGraph() {
+      const width = 760;
+      const height = 440;
+      const center = { x: width / 2, y: height / 2 };
+      const pages = state.graph.nodes.filter((node) => node.type === 'page');
+      const tags = state.graph.nodes.filter((node) => node.type === 'tag');
+      const positions = new Map();
+
+      pages.forEach((node, index) => {
+        const angle = (Math.PI * 2 * index) / Math.max(pages.length, 1) - Math.PI / 2;
+        positions.set(node.id, {
+          x: center.x + Math.cos(angle) * 115,
+          y: center.y + Math.sin(angle) * 90
+        });
+      });
+
+      tags.forEach((node, index) => {
+        const angle = (Math.PI * 2 * index) / Math.max(tags.length, 1) - Math.PI / 2;
+        positions.set(node.id, {
+          x: center.x + Math.cos(angle) * 275,
+          y: center.y + Math.sin(angle) * 165
+        });
+      });
+
+      const edges = state.graph.edges.map((edge) => {
+        const source = positions.get(edge.source);
+        const target = positions.get(edge.target);
+        if (!source || !target) return '';
+        const color = edge.type === 'related' ? '#c95f43' : '#b9c8c3';
+        return `<line x1="${source.x}" y1="${source.y}" x2="${target.x}" y2="${target.y}" stroke="${color}" stroke-width="${edge.type === 'related' ? 2.4 : 1.2}" />`;
+      }).join('');
+
+      const nodes = state.graph.nodes.map((node) => {
+        const position = positions.get(node.id);
+        if (!position) return '';
+        const isPage = node.type === 'page';
+        const active = node.id === state.activeSlug;
+        const fill = active ? '#c95f43' : isPage ? '#137f73' : '#fff3dc';
+        const stroke = isPage ? '#0e5f57' : '#b88712';
+        const textColor = isPage ? '#ffffff' : '#4f3908';
+        const radius = isPage ? 30 : 21;
+        return `
+          <g>
+            <circle cx="${position.x}" cy="${position.y}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="2"></circle>
+            <text x="${position.x}" y="${position.y + radius + 17}" text-anchor="middle" font-size="12" fill="${textColor === '#ffffff' ? '#1f2725' : textColor}">
+              ${escapeHtml(node.label).slice(0, 22)}
+            </text>
+          </g>
+        `;
+      }).join('');
+
+      graphSvg.innerHTML = edges + nodes;
+      metric.textContent = `${state.graph.nodes.length} nodes · ${state.graph.edges.length} edges`;
+    }
+
+    pageList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-slug]');
+      if (button) selectPage(button.dataset.slug);
+    });
+
+    search.addEventListener('input', renderPageList);
+
+    async function boot() {
+      try {
+        const [index, graph] = await Promise.all([
+          fetchJson('../wiki/index.json'),
+          fetchJson('../wiki/graph.json')
+        ]);
+        state.pages = index.pages || [];
+        state.graph = graph;
+        status.textContent = `${state.pages.length} pages`;
+        renderPageList();
+        await selectPage(state.pages[0]?.slug);
+      } catch (error) {
+        status.textContent = 'Error';
+        content.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,99 @@
+{
+  "nodes": [
+    {
+      "id": "sample-research-note",
+      "label": "Local Knowledge Workflow",
+      "type": "page"
+    },
+    {
+      "id": "tag:page",
+      "label": "page",
+      "type": "tag"
+    },
+    {
+      "id": "tag:source",
+      "label": "source",
+      "type": "tag"
+    },
+    {
+      "id": "tag:tags",
+      "label": "tags",
+      "type": "tag"
+    },
+    {
+      "id": "tag:graph",
+      "label": "graph",
+      "type": "tag"
+    },
+    {
+      "id": "tag:local",
+      "label": "local",
+      "type": "tag"
+    },
+    {
+      "id": "tag:knowledge",
+      "label": "knowledge",
+      "type": "tag"
+    },
+    {
+      "id": "tag:workflow",
+      "label": "workflow",
+      "type": "tag"
+    },
+    {
+      "id": "tag:raw",
+      "label": "raw",
+      "type": "tag"
+    }
+  ],
+  "edges": [
+    {
+      "source": "sample-research-note",
+      "target": "tag:page",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:source",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:tags",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:graph",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:local",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:knowledge",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:workflow",
+      "type": "has_tag",
+      "weight": 1
+    },
+    {
+      "source": "sample-research-note",
+      "target": "tag:raw",
+      "type": "has_tag",
+      "weight": 1
+    }
+  ]
+}
